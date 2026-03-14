@@ -28,10 +28,10 @@ module Legion
             fired  = eng.process_stimulus(stimulus: stimulus, domain: domain)
             Legion::Logging.debug "[cognitive_phantom] process_stimulus domain=#{domain} fired=#{fired.size}"
             {
-              success:       true,
-              fired_count:   fired.size,
-              signals:       fired.map(&:to_h),
-              domain:        domain
+              success:     true,
+              fired_count: fired.size,
+              signals:     fired.map(&:to_h),
+              domain:      domain
             }
           rescue ArgumentError => e
             { success: false, error: e.message }
@@ -56,9 +56,9 @@ module Legion
           end
 
           def decay_all(engine: nil, **)
-            eng           = engine || phantom_engine
+            eng = engine || phantom_engine
             resolved_count = eng.decay_all!
-            report        = eng.phantom_activity_report
+            report = eng.phantom_activity_report
             Legion::Logging.debug "[cognitive_phantom] decay_all resolved=#{resolved_count}"
             { success: true, resolved_this_cycle: resolved_count, **report }
           end

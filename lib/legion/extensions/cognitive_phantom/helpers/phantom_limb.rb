@@ -35,11 +35,12 @@ module Legion
             return false if resolved?
 
             @activation_count += 1
-            @last_triggered   = Time.now.utc
+            prev_triggered = @last_triggered
+            @last_triggered = Time.now.utc
             signal = PhantomSignal.new(
               phantom_limb_id:      @id,
               stimulus:             stimulus,
-              trigger_type:         classify_trigger(stimulus),
+              trigger_type:         classify_trigger(stimulus, prev_triggered),
               intensity_at_trigger: @intensity
             )
             @trigger_history << signal
@@ -82,10 +83,10 @@ module Legion
 
           private
 
-          def classify_trigger(stimulus)
+          def classify_trigger(stimulus, prev_triggered)
             return :stimulus_match if stimulus.is_a?(String) && stimulus.include?(@capability_name.to_s)
 
-            return :temporal_pattern if @last_triggered && (Time.now.utc - @last_triggered) < 60
+            return :temporal_pattern if prev_triggered && (Time.now.utc - prev_triggered) < 60
 
             return :habitual if @activation_count > 10
 

@@ -16,7 +16,7 @@ module Legion
             @stimulus            = stimulus
             @trigger_type        = trigger_type
             @intensity_at_trigger = intensity_at_trigger.clamp(0.0, 1.0)
-            @timestamp           = Time.now.utc
+            @timestamp = Time.now.utc
           end
 
           def to_h

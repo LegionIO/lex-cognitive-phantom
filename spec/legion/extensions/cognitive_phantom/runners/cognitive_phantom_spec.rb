@@ -177,7 +177,7 @@ RSpec.describe Legion::Extensions::CognitivePhantom::Runners::CognitivePhantom d
     end
 
     it 'decays phantom intensity' do
-      before_intensity = client.phantom_status[:by_state][:acute]
+      client.phantom_status[:by_state][:acute]
       client.decay_all
       after_report = client.phantom_status
       expect(after_report[:total]).to be >= 0

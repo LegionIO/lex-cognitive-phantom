@@ -5,7 +5,7 @@ module Legion
     module CognitivePhantom
       module Helpers
         module Constants
-          MAX_PHANTOMS     = 100
+          MAX_PHANTOMS = 100
           INITIAL_INTENSITY = 0.8
           INTENSITY_DECAY   = 0.05
           MIN_INTENSITY     = 0.01

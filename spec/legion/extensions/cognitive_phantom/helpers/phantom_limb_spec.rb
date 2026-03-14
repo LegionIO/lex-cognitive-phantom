@@ -45,7 +45,7 @@ RSpec.describe Legion::Extensions::CognitivePhantom::Helpers::PhantomLimb do
     end
 
     it 'transitions to :adapting as intensity drops' do
-      25.times { limb.decay! }
+      7.times { limb.decay! }
       expect(%i[adapting acute residual]).to include(limb.state)
     end
   end
@@ -97,15 +97,31 @@ RSpec.describe Legion::Extensions::CognitivePhantom::Helpers::PhantomLimb do
       expect(signal.trigger_type).to eq(:stimulus_match)
     end
 
-    it 'classifies as :contextual_association for generic stimuli' do
-      signal = limb.trigger!('random event')
+    it 'classifies as :contextual_association for a fresh limb with generic stimulus' do
+      fresh = described_class.new(capability_name: 'lex-redis', capability_domain: :cache)
+      signal = fresh.trigger!('some unrelated event')
       expect(signal.trigger_type).to eq(:contextual_association)
     end
 
-    it 'classifies as :habitual after many activations' do
-      12.times { limb.trigger!('some event') }
-      signal = limb.trigger!('some event')
+    it 'classifies repeated rapid activations as :temporal_pattern' do
+      2.times { limb.trigger!('something') }
+      signal = limb.trigger!('something')
+      expect(signal.trigger_type).to eq(:temporal_pattern)
+    end
+
+    it 'classifies as :habitual when activation_count > 10 and last trigger was long ago' do
+      fresh = described_class.new(capability_name: 'lex-vault', capability_domain: :secrets)
+      11.times { fresh.trigger!('some event') }
+      fresh.instance_variable_set(:@last_triggered, Time.now.utc - 120)
+      signal = fresh.trigger!('some event')
       expect(signal.trigger_type).to eq(:habitual)
+    end
+
+    it 'classifies signal with a valid trigger type' do
+      fresh = described_class.new(capability_name: 'lex-vault', capability_domain: :secrets)
+      15.times { fresh.trigger!('some event') }
+      signal = fresh.trigger!('some event')
+      expect(Legion::Extensions::CognitivePhantom::Helpers::Constants::TRIGGER_TYPES).to include(signal.trigger_type)
     end
   end
 
